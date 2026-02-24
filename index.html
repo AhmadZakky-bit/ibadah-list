@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ibadah Tracker – Pantau Ibadah Harianmu</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="mode-harian" data-theme="light">
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" id="brandIcon">☀️</span>
+        <div>
+          <h1 class="brand-title">Ibadah Tracker</h1>
+          <p class="brand-sub" id="brandSub">Mode Harian</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <!-- Mode Toggle -->
+        <label class="mode-toggle" title="Ganti mode">
+          <input type="checkbox" id="modeToggle" />
+          <span class="mode-slider">
+            <span class="mode-label-off">Harian</span>
+            <span class="mode-thumb"></span>
+            <span class="mode-label-on">Ramadhan</span>
+          </span>
+        </label>
+        <!-- Dark Mode -->
+        <button class="icon-btn" id="darkToggle" title="Ganti tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="main-container">
+
+    <!-- Left Panel: Tracker -->
+    <section class="panel tracker-panel">
+
+      <!-- Date Picker + Progress -->
+      <div class="date-progress-row">
+        <div class="date-picker-wrap">
+          <label for="datePicker" class="label-sm">Tanggal</label>
+          <input type="date" id="datePicker" class="date-input" />
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span class="progress-label">Progress Hari Ini</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <p class="progress-count" id="progressCount">0 / 0 ibadah selesai</p>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="streak-badge" id="streakBadge">
+        <span class="streak-fire">🔥</span>
+        <span id="streakText">0 hari streak</span>
+      </div>
+
+      <!-- Ibadah Wajib -->
+      <div class="ibadah-section">
+        <h2 class="section-title"><span class="section-dot wajib-dot"></span>Ibadah Wajib</h2>
+        <ul class="ibadah-list" id="listWajib"></ul>
+      </div>
+
+      <!-- Ibadah Sunnah -->
+      <div class="ibadah-section">
+        <h2 class="section-title"><span class="section-dot sunnah-dot"></span>Ibadah Sunnah</h2>
+        <ul class="ibadah-list" id="listSunnah"></ul>
+      </div>
+
+      <!-- Custom Ibadah -->
+      <div class="ibadah-section">
+        <h2 class="section-title"><span class="section-dot custom-dot"></span>Kegiatan Custom</h2>
+        <ul class="ibadah-list" id="listCustom"></ul>
+        <div class="add-custom-row">
+          <input type="text" id="customInput" class="custom-input" placeholder="Tambah kegiatan..." maxlength="50" />
+          <button class="btn btn-add" id="btnAddCustom">+ Tambah</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+        <button class="btn btn-reset" id="btnReset">🔄 Reset Hari Ini</button>
+        <button class="btn btn-export" id="btnExport">⬇️ Export CSV</button>
+        <label class="btn btn-import" title="Import CSV">
+          📂 Import CSV
+          <input type="file" id="importFile" accept=".csv" style="display:none" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Right Panel: Statistik -->
+    <aside class="panel stats-panel">
+      <h2 class="panel-heading">📊 Statistik</h2>
+
+      <!-- Summary Cards -->
+      <div class="stat-cards">
+        <div class="stat-card">
+          <p class="stat-card-label">Hari Ini</p>
+          <p class="stat-card-val" id="statToday">0</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card-label">Minggu Ini</p>
+          <p class="stat-card-val" id="statWeek">0</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-card-label">Streak</p>
+          <p class="stat-card-val" id="statStreak">0 🔥</p>
+        </div>
+      </div>
+
+      <!-- Weekly Chart -->
+      <div class="chart-wrap">
+        <h3 class="chart-title">Rekap 7 Hari Terakhir</h3>
+        <canvas id="weeklyChart"></canvas>
+      </div>
+
+      <!-- Weekly Breakdown Table -->
+      <div class="weekly-table-wrap">
+        <h3 class="chart-title">Detail Mingguan</h3>
+        <table class="weekly-table" id="weeklyTable">
+          <thead>
+            <tr><th>Tanggal</th><th>Selesai</th><th>Total</th><th>%</th></tr>
+          </thead>
+          <tbody id="weeklyTableBody"></tbody>
+        </table>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Ramadhan Decorations -->
+  <div class="ramadhan-deco" id="ramadhanDeco" aria-hidden="true">
+    <div class="deco-moon">🌙</div>
+    <div class="deco-star s1">⭐</div>
+    <div class="deco-star s2">✨</div>
+    <div class="deco-lantern l1">🪔</div>
+    <div class="deco-lantern l2">🪔</div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
